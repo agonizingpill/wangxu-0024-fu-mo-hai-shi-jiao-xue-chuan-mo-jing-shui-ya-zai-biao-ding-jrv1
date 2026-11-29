@@ -10,9 +10,19 @@ def latest(conn, code):
     ).fetchone()
 
 
+def claim_lock(conn, socket):
+    """Serialize every pack claim (installation or swap) for one socket.
+
+    Both paths take this advisory lock before touching individual pack rows, so
+    overlapping claims cannot deadlock and can never both win the same serial.
+    """
+    conn.execute("SELECT pg_advisory_xact_lock(hashtext('ballast:' || %s))", (socket,))
+
+
 def lock_packs(conn, code, placement, actor):
     trial = draft_trial(conn, code)
     model = hull(conn, trial["hull"])
+    claim_lock(conn, model["socket"])
     pack_codes = [placement.fore_pack, placement.aft_pack]
     packs = conn.execute(
         "SELECT * FROM ballast_packs WHERE code=ANY(%s) ORDER BY code FOR UPDATE", (pack_codes,),

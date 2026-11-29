@@ -4,14 +4,15 @@ from psycopg.errors import ForeignKeyViolation, UniqueViolation
 
 
 class DomainError(Exception):
-    def __init__(self, status: int, detail: str):
+    def __init__(self, status: int, detail: str, body: dict | None = None):
         super().__init__(detail)
         self.status = status
         self.detail = detail
+        self.body = body or {}
 
 
 async def domain_error(_request: Request, exc: DomainError):
-    return JSONResponse(status_code=exc.status, content={"detail": exc.detail})
+    return JSONResponse(status_code=exc.status, content={"detail": exc.detail, **exc.body})
 
 
 async def write_conflict(_request: Request, exc: Exception):

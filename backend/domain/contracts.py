@@ -1,6 +1,6 @@
 """Typed inputs for model-boat assets, ballast evidence and trim witnesses."""
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
@@ -84,3 +84,11 @@ class TrimInput(Input):
 
 class PermitInput(Input):
     trim_check_id: int = Field(gt=0)
+
+
+class SwapInput(Input):
+    lock_ref: Code
+    base_layout_id: int = Field(gt=0)
+    base_trim_check_id: int = Field(gt=0)
+    pocket: Literal["fore", "aft"] | None = None
+    claimed_pack: Code | None = None

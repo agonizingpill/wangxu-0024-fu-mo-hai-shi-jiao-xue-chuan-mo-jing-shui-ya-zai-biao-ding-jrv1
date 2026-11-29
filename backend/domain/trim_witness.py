@@ -13,7 +13,10 @@ def check(conn, code, measurement, actor):
     trial = draft_trial(conn, code)
     layout = latest(conn, code)
     if layout is None or layout["id"] != measurement.layout_id:
-        raise DomainError(409, "Trim witness must inspect the current locked pack layout")
+        raise DomainError(
+            409,
+            "Trim witness must inspect the current locked pack layout; a layout replaced by a swap is rejected",
+        )
     model = hull(conn, trial["hull"])
     max_error = max(abs(measurement.fore_mm - float(model["target_fore_mm"])),
                     abs(measurement.aft_mm - float(model["target_aft_mm"])))

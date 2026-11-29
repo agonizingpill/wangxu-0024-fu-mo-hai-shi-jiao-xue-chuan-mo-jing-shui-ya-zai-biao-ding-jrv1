@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends
 
 from core.access import allow
 from core.db import transaction
-from domain import draft_readings, pack_installation, pool_permits, trial_book, trim_witness
+from domain import ballast_swap, draft_readings, pack_installation, pool_permits, trial_book, trim_witness
 from domain.contracts import DraftInput, TrialInput
 
 router = APIRouter(tags=["静水排课与测量"])
@@ -22,7 +22,9 @@ def status(code: str, _actor=Depends(allow())):
         trial = trial_book.get(conn, code)
         layout = pack_installation.latest(conn, code)
         return {"trial": trial, "unloaded_draft": draft_readings.for_trial(conn, code), "layout": layout,
-                "latest_trim_check": trim_witness.latest_check(conn, layout), "permit": pool_permits.for_trial(conn, code)}
+                "latest_trim_check": trim_witness.latest_check(conn, layout),
+                "latest_swap": ballast_swap.latest_swap(conn, code),
+                "permit": pool_permits.for_trial(conn, code)}
 
 
 @router.post("/basin-trials/{code}/draft", status_code=201)
